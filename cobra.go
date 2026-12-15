@@ -31,7 +31,7 @@ var rootCmd = &cobra.Command{
 		res, err := resolve(target, cwd)
 		cli.FailErrMsg(err, "Failed to resolve module")
 
-		binariesDir := filepath.Join(home, ".scripts", "gorun-bin")
+		binariesDir := filepath.Join(home, ".local", "bin", "gorun-bin")
 		cli.FailErrMsg(os.MkdirAll(binariesDir, 0o755), "Failed to create target dir")
 		output := filepath.Join(binariesDir, res.binaryName)
 
@@ -55,7 +55,7 @@ var rootCmd = &cobra.Command{
 var installCmd = &cobra.Command{
 	Use:   "install <file.go|directory> [name]",
 	Short: "Build and install a Go program to ~/.bin",
-	Long:  "Builds a Go package and installs the resulting binary to ~/.bin with the given name.",
+	Long:  "Builds a Go package and installs the resulting binary to ~/.local/bin with the given name.",
 	Args:  cobra.RangeArgs(1, 2),
 	Run: func(cmd *cobra.Command, args []string) {
 		home := os.Getenv("HOME")
@@ -75,7 +75,7 @@ var installCmd = &cobra.Command{
 			name = args[1]
 		}
 
-		binDir := filepath.Join(home, ".bin")
+		binDir := filepath.Join(home, ".local", "bin")
 		cli.FailErrMsg(os.MkdirAll(binDir, 0o755), "Failed to create target dir")
 		output := filepath.Join(binDir, name)
 
