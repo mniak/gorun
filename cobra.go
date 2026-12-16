@@ -87,6 +87,7 @@ var installCmd = &cobra.Command{
 }
 
 func execute() {
+	rootCmd.Flags().SetInterspersed(false)
 	rootCmd.AddCommand(installCmd)
 	if err := rootCmd.Execute(); err != nil {
 		os.Exit(1)
