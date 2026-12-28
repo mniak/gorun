@@ -6,13 +6,13 @@ import (
 	"path/filepath"
 	"syscall"
 
-	"worktools/pkg/cli"
+	"github.com/mniak/gobuildrun/internal/cli"
 
 	"github.com/spf13/cobra"
 )
 
 var rootCmd = &cobra.Command{
-	Use:   "gorun <file.go|directory> [program-args...]",
+	Use:   "gobuildrun <file.go|directory> [program-args...]",
 	Short: "Build and run a Go program from any package",
 	Long:  "Builds a Go package and executes the resulting binary, forwarding any additional arguments to it.",
 	Args:  cobra.MinimumNArgs(1),
@@ -31,20 +31,20 @@ var rootCmd = &cobra.Command{
 		res, err := resolve(target, cwd)
 		cli.FailErrMsg(err, "Failed to resolve module")
 
-		binariesDir := filepath.Join(home, ".local", "bin", "gorun-bin")
+		binariesDir := filepath.Join(home, ".local", "bin", "gobuildrun-bin")
 		cli.FailErrMsg(os.MkdirAll(binariesDir, 0o755), "Failed to create target dir")
 		output := filepath.Join(binariesDir, res.binaryName)
 
 		if failure := build(res.moduleDir, res.packageRel, output); failure != nil {
 			if info, err := os.Stat(output); err != nil || !info.Mode().IsRegular() {
-				fmt.Fprintf(os.Stderr, "gorun: build failed (%s); no previous build to run\n", failure.reason)
+				fmt.Fprintf(os.Stderr, "gobuildrun: build failed (%s); no previous build to run\n", failure.reason)
 				code := failure.exitCode
 				if code < 1 || code > 255 {
 					code = 1
 				}
 				os.Exit(code)
 			}
-			fmt.Fprintf(os.Stderr, "gorun: build failed (%s); running the last successful build: %s\n", failure.reason, output)
+			fmt.Fprintf(os.Stderr, "gobuildrun: build failed (%s); running the last successful build: %s\n", failure.reason, output)
 		}
 
 		argv := append([]string{output}, programArgs...)
@@ -80,7 +80,7 @@ var installCmd = &cobra.Command{
 		output := filepath.Join(binDir, name)
 
 		if failure := build(res.moduleDir, res.packageRel, output); failure != nil {
-			cli.Failf("gorun: build failed (%s)", failure.reason)
+			cli.Failf("gobuildrun: build failed (%s)", failure.reason)
 		}
 		fmt.Fprintf(os.Stderr, "Installed %s\n", output)
 	},
